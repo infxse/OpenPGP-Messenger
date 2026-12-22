@@ -1,5 +1,7 @@
 set windows-shell := ["powershell.exe", "-NoLogo", "-Command"]
 
+python := if os_family() == "windows" { "server/.venv/Scripts/python" } else { "server/.venv/bin/python" }
+
 # list commands
 default:
     @just --list
@@ -32,9 +34,30 @@ makemigrations:
 superuser:
     docker compose exec server python manage.py createsuperuser
 
-# run the server tests
+# run every quality check: lint, types, tests (needs 'just up' and 'just venv')
+check: lint typecheck test
+
+# check linting, formatting and missing migrations
+lint:
+    {{python}} -m ruff check server
+    {{python}} -m ruff format --check server
+    docker compose exec -T server python manage.py makemigrations --check --dry-run
+    npx biome ci --error-on-warnings .
+
+# fix linting and formatting where possible
+fix:
+    {{python}} -m ruff check --fix server
+    {{python}} -m ruff format server
+    npx biome check --write .
+
+# check TypeScript, Astro and Vue types
+typecheck:
+    npm run typecheck --workspaces --if-present
+
+# run all tests (server and shared packages)
 test:
-    docker compose exec server python manage.py test
+    docker compose exec -T server python manage.py test
+    npm test --workspaces --if-present
 
 # start the website (Astro)
 web:
@@ -44,13 +67,13 @@ web:
 app:
     npm start -w apps/mobile
 
-# create the local Python venv for the server (editor autocomplete, commands without Docker)
+# create the local Python venv for the server (linting, editor autocomplete)
 [windows]
 venv:
     py -3.14 -m venv server/.venv
-    server/.venv/Scripts/python -m pip install -r server/requirements.txt
+    {{python}} -m pip install -r server/requirements-dev.txt
 
 [unix]
 venv:
     python3 -m venv server/.venv
-    server/.venv/bin/python -m pip install -r server/requirements.txt
+    {{python}} -m pip install -r server/requirements-dev.txt
