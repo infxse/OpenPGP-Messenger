@@ -7,8 +7,12 @@ from .models import Account, PublicKey, UserId
 
 def make_key(account, fingerprint, active):
     return PublicKey.objects.create(
-        account=account, fingerprint=fingerprint, armored='-', algorithm='ed25519',
-        key_created_at=timezone.now(), is_active=active,
+        account=account,
+        fingerprint=fingerprint,
+        armored='-',
+        algorithm='ed25519',
+        key_created_at=timezone.now(),
+        is_active=active,
     )
 
 
