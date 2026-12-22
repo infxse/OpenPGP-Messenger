@@ -4,9 +4,9 @@ Each step is a branch with small commits. App and server are built feature by fe
 so every feature works end to end before the next one starts.
 
 ## 1. Foundation
-- [ ] Repository skeleton: Expo app, Django, Astro + Vue, shared `packages/pgp`
-- [ ] Docker Compose: PostgreSQL, Adminer, Django
-- [ ] justfile with local commands
+- [x] Repository skeleton: Expo app, Django, Astro + Vue, shared `packages/pgp`
+- [x] Docker Compose: PostgreSQL, Adminer, Django
+- [x] justfile with local commands
 - [ ] API contract (`docs/API.md`)
 
 ## 2. Crypto core

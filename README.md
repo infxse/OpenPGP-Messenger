@@ -28,6 +28,22 @@ and OpenKeychain, and you can still copy-paste them through any other channel.
 See [docs/](docs/) for the [architecture](docs/ARCHITECTURE.md), the
 [data model](docs/ERM.md) and the [roadmap](docs/ROADMAP.md).
 
-## Status
+## Getting started
 
-Planning. Setup instructions follow with the first code.
+Requirements: [Docker Desktop](https://www.docker.com/products/docker-desktop/), [Node.js](https://nodejs.org) and [just](https://github.com/casey/just).
+
+```sh
+just install   # JavaScript dependencies
+just up        # PostgreSQL, Adminer and Django in Docker
+just migrate   # create the database tables
+just superuser # optional: login for the Django admin
+```
+
+| What | Where |
+|---|---|
+| Django API / admin | http://localhost:8000/admin/ |
+| Adminer (database UI) | http://localhost:8080 (server `db`, user/password/database `messenger`) |
+| Website | `just web` → http://localhost:4321 |
+| Mobile app | `just app`, then scan the QR code with Expo Go |
+
+Run `just` to see all commands, and `just test` for the server tests.
