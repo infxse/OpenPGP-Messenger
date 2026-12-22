@@ -7,17 +7,18 @@ The server never sees plaintext or private keys.
 
 ```mermaid
 erDiagram
-    USER ||--o{ PUBLIC_KEY : "owns (key rotation)"
-    USER ||--o{ API_TOKEN : "has"
-    USER ||--o{ MESSAGE : "receives"
-    USER ||--o{ MESSAGE : "sends"
-    USER ||--o{ PUSH_TOKEN : "later"
+    ACCOUNT ||--o{ PUBLIC_KEY : "owns (key rotation)"
+    ACCOUNT ||--o{ API_TOKEN : "has"
+    ACCOUNT ||--o{ MESSAGE : "receives"
+    ACCOUNT ||--o{ MESSAGE : "sends"
+    ACCOUNT ||--o{ PUSH_TOKEN : "later"
     PUBLIC_KEY ||--o{ USER_ID : "has"
     PUBLIC_KEY ||--o{ AUTH_CHALLENGE : "logs in with"
 ```
 
-### USER
-The account. No username or password: users log in by signing a challenge with their active key.
+### ACCOUNT
+The user. No username or password: users log in by signing a challenge with their active key.
+Called ACCOUNT, not USER, to avoid clashing with Django's own `auth_user` and PostgreSQL's reserved word `user`.
 
 | Column | Type | Notes |
 |---|---|---|
@@ -25,12 +26,12 @@ The account. No username or password: users log in by signing a challenge with t
 | created_at | TIMESTAMPTZ | |
 
 ### PUBLIC_KEY
-A user can have several keys over time (rotation); only one is active.
+An account can have several keys over time (rotation); only one is active.
 
 | Column | Type | Notes |
 |---|---|---|
 | id | BIGINT PK | |
-| user_id | FK → USER | ON DELETE CASCADE |
+| account_id | FK → ACCOUNT | ON DELETE CASCADE |
 | fingerprint | VARCHAR(64) | UNIQUE, uppercase hex |
 | armored | TEXT | public key only |
 | algorithm | VARCHAR(32) | e.g. `ed25519` |
@@ -41,7 +42,7 @@ A user can have several keys over time (rotation); only one is active.
 | uploaded_at | TIMESTAMPTZ | |
 | updated_at | TIMESTAMPTZ | |
 
-- Partial UNIQUE `(user_id) WHERE is_active`: one active key per user.
+- Partial UNIQUE `(account_id) WHERE is_active`: one active key per account.
 
 ### USER_ID
 E-mail addresses on a key, for the public key directory.
@@ -74,7 +75,7 @@ Login step 2, issued after a valid signed challenge. Own table because DRF's tok
 | Column | Type | Notes |
 |---|---|---|
 | token_hash | CHAR(64) PK | only the hash is stored |
-| user_id | FK → USER | ON DELETE CASCADE |
+| account_id | FK → ACCOUNT | ON DELETE CASCADE |
 | created_at | TIMESTAMPTZ | |
 | last_used_at | TIMESTAMPTZ | |
 | expires_at | TIMESTAMPTZ | |
@@ -85,16 +86,16 @@ The mailbox. A row is deleted once the recipient confirms delivery.
 | Column | Type | Notes |
 |---|---|---|
 | id | UUID PK | UUIDv7, created on the phone, so retries never duplicate |
-| recipient_user_id | FK → USER | ON DELETE CASCADE |
-| sender_user_id | FK → USER | ON DELETE CASCADE, taken from the API token, never from the request |
+| recipient_id | FK → ACCOUNT | ON DELETE CASCADE |
+| sender_id | FK → ACCOUNT | ON DELETE CASCADE, taken from the API token, never from the request |
 | armored | TEXT | encrypted only, size limit (e.g. 64 KB) |
 | created_at | TIMESTAMPTZ | |
 | expires_at | TIMESTAMPTZ | e.g. +30 days, then deleted by a scheduled command |
 
-- INDEX `(recipient_user_id, created_at)`: the query behind every poll.
+- INDEX `(recipient_id, created_at)`: the query behind every poll.
 
 ### PUSH_TOKEN (later)
-`id`, `user_id` FK → USER, `expo_token` UNIQUE, `created_at`.
+`id`, `account_id` FK → ACCOUNT, `expo_token` UNIQUE, `created_at`.
 
 ### Not stored in the database
 - Rate limits: Django cache.
@@ -115,7 +116,7 @@ Kept only on the phone: the server should not hold a map of who knows whom, and 
 | Column | Type | Notes |
 |---|---|---|
 | id | INTEGER PK | |
-| server_user_id | INTEGER NULL | the contact's USER.id on the server; detects key changes |
+| server_account_id | INTEGER NULL | the contact's ACCOUNT.id on the server; detects key changes |
 | name | TEXT | |
 | fingerprint | TEXT | UNIQUE |
 | public_key | TEXT | |
@@ -144,5 +145,5 @@ Private key, own fingerprint, API token.
 - Foreign keys are off by default: run `PRAGMA foreign_keys = ON;` on every connection.
 
 ## Open questions
-- How a user adds a new key (probably: logged in with the current active key, new key signed by the old one).
+- How an account adds a new key (probably: logged in with the current active key, new key signed by the old one).
 - How the sender learns "delivered" after the server row is deleted (probably a small delivery receipt message).
