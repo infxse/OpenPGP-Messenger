@@ -37,7 +37,7 @@ just install   # JavaScript dependencies
 just up        # PostgreSQL, Adminer and Django in Docker
 just migrate   # create the database tables
 just superuser # optional: login for the Django admin
-just venv      # optional: local Python venv for editor autocomplete (needs Python 3.14)
+just venv      # local Python venv for linting and editor autocomplete (needs Python 3.14)
 ```
 
 | What | Where |
@@ -47,4 +47,5 @@ just venv      # optional: local Python venv for editor autocomplete (needs Pyth
 | Website | `just web` → http://localhost:4321 |
 | Mobile app | `just app`, then scan the QR code with Expo Go |
 
-Run `just` to see all commands, and `just test` for the server tests.
+Run `just` to see all commands. Before you commit, run `just check` (lint, types and tests); `just fix` repairs formatting.
+See the [coding standards](docs/CODING_STANDARDS.md).
