@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "typecheck": "astro check && vue-tsc --noEmit",
     "preview": "astro preview",
     "astro": "astro"
   },
@@ -15,5 +16,10 @@
     "@astrojs/vue": "^7.1.7",
     "astro": "^7.5.2",
     "vue": "^3.5.48"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "~6.0.3",
+    "vue-tsc": "^3.4.4"
   }
 }
