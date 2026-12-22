@@ -1,0 +1,9 @@
+{
+  "name": "openpgp-messenger",
+  "private": true,
+  "workspaces": [
+    "apps/mobile",
+    "apps/web",
+    "packages/*"
+  ]
+}
