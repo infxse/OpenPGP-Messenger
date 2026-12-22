@@ -1,0 +1,17 @@
+target-version = "py314"
+line-length = 120
+extend-exclude = ["migrations"]
+
+[lint]
+# pycodestyle, pyflakes, import order, bugbear, pyupgrade, Django, security
+select = ["E", "F", "I", "B", "UP", "DJ", "S"]
+ignore = [
+    "DJ008", # no __str__ on purpose: tokens and nonces do not belong in logs
+    "E501",  # line length is the formatter's job
+]
+
+[lint.per-file-ignores]
+"**/tests.py" = ["S105", "S106"] # fake credentials are fine in tests
+
+[format]
+quote-style = "single"

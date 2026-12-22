@@ -51,8 +51,12 @@ class UserId(models.Model):
     class Meta:
         constraints = [
             models.UniqueConstraint(fields=['public_key', 'email'], name='unique_email_per_key'),
-            models.UniqueConstraint(fields=['email'], condition=Q(status='verified'), name='one_verified_key_per_email'),
-            models.CheckConstraint(condition=Q(status__in=['pending', 'verified', 'revoked']), name='valid_user_id_status'),
+            models.UniqueConstraint(
+                fields=['email'], condition=Q(status='verified'), name='one_verified_key_per_email'
+            ),
+            models.CheckConstraint(
+                condition=Q(status__in=['pending', 'verified', 'revoked']), name='valid_user_id_status'
+            ),
         ]
 
     def __str__(self):
