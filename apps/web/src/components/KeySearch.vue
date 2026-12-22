@@ -8,7 +8,7 @@ const query = ref('');
 <template>
   <form @submit.prevent>
     <label for="key-search">Find a public key</label>
-    <input id="key-search" v-model="query" type="search" placeholder="E-mail or fingerprint" />
+    <input id="key-search" v-model="query" type="search" placeholder="E-mail or fingerprint">
     <p v-if="query">Searching for "{{ query }}" is not available yet.</p>
   </form>
 </template>
