@@ -43,3 +43,14 @@ web:
 # start the mobile app (Expo)
 app:
     npm start -w apps/mobile
+
+# create the local Python venv for the server (editor autocomplete, commands without Docker)
+[windows]
+venv:
+    py -3.14 -m venv server/.venv
+    server/.venv/Scripts/python -m pip install -r server/requirements.txt
+
+[unix]
+venv:
+    python3 -m venv server/.venv
+    server/.venv/bin/python -m pip install -r server/requirements.txt

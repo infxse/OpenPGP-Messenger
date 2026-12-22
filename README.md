@@ -37,6 +37,7 @@ just install   # JavaScript dependencies
 just up        # PostgreSQL, Adminer and Django in Docker
 just migrate   # create the database tables
 just superuser # optional: login for the Django admin
+just venv      # optional: local Python venv for editor autocomplete (needs Python 3.14)
 ```
 
 | What | Where |
